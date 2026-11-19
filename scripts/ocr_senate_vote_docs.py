@@ -45,7 +45,7 @@ def main() -> None:
             }
         ))
         if result:
-            print(f"already OCR, found like from :\n{next((_ for _ in result), {}).get('id')}")
+            print(f"already OCR, found link from :\n{next((_ for _ in result), {}).get('id')}")
             continue
         
         vote_log = get_vote_log_object(pdf_path=pdf_path, classification_type='SENATE')
