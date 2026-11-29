@@ -1065,6 +1065,16 @@ wheels = [
 name = "lis-bills-scraper"
 version = "2.0.0"
 source = { editable = "lis-bills-scraper" }
+dependencies = [
+    { name = "cachetools" },
+    { name = "poliquery" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cachetools", specifier = ">=5.5.2" },
+    { name = "poliquery" },
+]
 
 [[package]]
 name = "lxml"
@@ -1243,6 +1253,12 @@ wheels = [
 name = "merge-bill-updater"
 version = "0.1.0"
 source = { editable = "politigraph-merge-bill-detector" }
+dependencies = [
+    { name = "poliquery" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "poliquery" }]
 
 [[package]]
 name = "mpmath"
@@ -1254,9 +1270,15 @@ wheels = [
 ]
 
 [[package]]
-name = "msbis-vote-events-scraper"
+name = "msbis-scraper"
 version = "0.1.0"
-source = { editable = "politigraph_vote_events_scraper" }
+source = { editable = "msbis-scraper" }
+dependencies = [
+    { name = "beautifulsoup4" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "beautifulsoup4" }]
 
 [[package]]
 name = "multidict"
@@ -1867,7 +1889,7 @@ wheels = [
 
 [[package]]
 name = "poliquery"
-version = "1.0.0"
+version = "2.0.0"
 source = { editable = "politigraph-poliquery" }
 dependencies = [
     { name = "aiocache" },
@@ -1877,7 +1899,6 @@ dependencies = [
     { name = "pandas" },
     { name = "python-dotenv" },
     { name = "requests" },
-    { name = "thai-name-normalizer" },
 ]
 
 [package.metadata]
@@ -1889,7 +1910,6 @@ requires-dist = [
     { name = "pandas", specifier = ">=2.1.1" },
     { name = "python-dotenv" },
     { name = "requests" },
-    { name = "thai-name-normalizer" },
 ]
 
 [[package]]
@@ -1904,7 +1924,6 @@ dependencies = [
     { name = "gql" },
     { name = "lis-bills-scraper" },
     { name = "lxml" },
-    { name = "msbis-vote-events-scraper" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "poliquery" },
@@ -1923,6 +1942,7 @@ bills-scraper = [
 vote-event-scraper = [
     { name = "easyocr" },
     { name = "google-cloud-vision" },
+    { name = "msbis-scraper" },
     { name = "opencv-python" },
     { name = "pymupdf" },
     { name = "typhoon-ocr" },
@@ -1940,7 +1960,6 @@ requires-dist = [
     { name = "gql", specifier = ">=4.0.0" },
     { name = "lis-bills-scraper", editable = "lis-bills-scraper" },
     { name = "lxml", specifier = ">=6.1.3" },
-    { name = "msbis-vote-events-scraper", editable = "politigraph_vote_events_scraper" },
     { name = "numpy", specifier = ">=2.5.3" },
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "poliquery", editable = "politigraph-poliquery" },
@@ -1959,12 +1978,13 @@ bills-scraper = [
 vote-event-scraper = [
     { name = "easyocr", specifier = ">=1.7.2" },
     { name = "google-cloud-vision", specifier = ">=3.15.0" },
+    { name = "msbis-scraper", editable = "msbis-scraper" },
     { name = "opencv-python", specifier = ">=5.0.0.93" },
     { name = "pymupdf", specifier = ">=1.28.2" },
     { name = "typhoon-ocr", specifier = ">=0.4.1" },
     { name = "vote-doc-reader", editable = "vote-doc-reader" },
     { name = "vote-doc-vision", editable = "vote-doc-vision" },
-    { name = "vote-log-manager", editable = "politigraph-votes-log" },
+    { name = "vote-log-manager", editable = "politigraph-votes-log-manager" },
 ]
 
 [[package]]
@@ -2965,15 +2985,35 @@ version = "1.0.0"
 source = { editable = "vote-doc-vision" }
 dependencies = [
     { name = "google-cloud-vision" },
+    { name = "opencv-python" },
+    { name = "pandas" },
+    { name = "pymupdf" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "google-cloud-vision", specifier = ">=3.15.0" }]
+requires-dist = [
+    { name = "google-cloud-vision", specifier = ">=3.15.0" },
+    { name = "opencv-python", specifier = ">=5.0.0.93" },
+    { name = "pandas", specifier = ">=3.0.6" },
+    { name = "pymupdf", specifier = ">=1.28.2" },
+]
 
 [[package]]
 name = "vote-log-manager"
 version = "1.0.0"
-source = { editable = "politigraph-votes-log" }
+source = { editable = "politigraph-votes-log-manager" }
+dependencies = [
+    { name = "cachetools" },
+    { name = "poliquery" },
+    { name = "rapidfuzz" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "cachetools", specifier = ">=7.2.0" },
+    { name = "poliquery" },
+    { name = "rapidfuzz", specifier = ">=3.14.6" },
+]
 
 [[package]]
 name = "wcwidth"

@@ -1,13 +1,15 @@
 import os
+
 from dotenv import load_dotenv
-from tqdm.auto import tqdm
-from lis_bills_scraper import Bill
 from lis_bills_scraper import (
-    scrape_bills_list, 
-    create_new_bill, 
-    update_bill_events, 
-    cleanup_bill
+    Bill,
+    cleanup_bill,
+    create_new_bill,
+    scrape_bills_list,
+    update_bill_events,
 )
+from tqdm.auto import tqdm
+
 
 def is_true(value: str | None, default: bool = False) -> bool:
     """Returns True/False. Falls back to default if unset or empty (e.g. on cron runs)."""
