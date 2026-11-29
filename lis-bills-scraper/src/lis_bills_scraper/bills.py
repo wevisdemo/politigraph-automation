@@ -1,18 +1,19 @@
-from typing import Any
 import re
+from typing import Any
+
+from .events import (
+    BillEnactEvent,
+    BillEvent,
+    BillMergeEvent,
+    BillRejectEvent,
+    BillRoyalAssentEvent,
+    BillVoteEvent,
+)
 from .scraper import scrape_bill_data
 from .utilities import get_status_from_raw
-from .events import (
-    BillEvent, 
-    BillVoteEvent, 
-    BillMergeEvent,
-    BillRoyalAssentEvent,
-    BillEnactEvent,
-    BillRejectEvent
-)
 
 
-class Bill():
+class Bill:
     
     def __init__(
         self,

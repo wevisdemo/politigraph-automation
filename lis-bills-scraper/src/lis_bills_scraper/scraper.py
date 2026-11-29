@@ -1,20 +1,24 @@
-from typing import Any
-import time, re
-import requests
-import asyncio
+import itertools
 import math
-from requests import Response
+import re
+import time
+from typing import Any
+
+import requests
 from bs4 import BeautifulSoup
+from requests import Response
+
 from .cert_helper import create_temp_cert_file
-from .event_handlers import event_scraper_dispatcher
-from .utilities import convert_thai_number_str_to_arabic
 from .constants import (
-    LIS_ENDPOINT, 
-    BILLS_TYPE_SYSTEM_INDEX, 
+    BILLS_TYPE_SYSTEM_INDEX,
+    LIS_ENDPOINT,
+    OFFSET_STEP,
     BIll_TYPE_CLASS_INDEX,
-    OFFSET_STEP
 )
-from poliquery import get_all_house_of_representatives
+from .event_handlers import event_scraper_dispatcher
+from .poliquery_helper import get_all_house_of_representatives
+from .utilities import convert_thai_number_str_to_arabic
+
 
 def get_bill_response(url: str) -> Response | None:
     _i = 0
@@ -23,7 +27,7 @@ def get_bill_response(url: str) -> Response | None:
             # GET bills info page
             response = requests.get(url, verify=create_temp_cert_file())
             return response
-        except:
+        except:  # noqa: E722
             print("request fail retry in 5 seconds...")
             time.sleep(5)
             _i += 1
@@ -39,7 +43,7 @@ def get_bills_list_response(
     while _i < 5:
         try:
             # GET bills info page
-            response = response = requests.get(
+            response = requests.get(
                             url,
                             params={
                                 'S_SYSTEM': sys_id,
@@ -50,7 +54,7 @@ def get_bills_list_response(
                             verify=cert_file_path
                         )
             return response
-        except:
+        except:  # noqa: E722
             print("request fail retry in 5 seconds...")
             time.sleep(5)
             _i += 1
@@ -72,7 +76,7 @@ def scrape_bill_data(url: str) -> list[dict[str, Any]]:
     # Loop through to get all event's sections
     events_element: list[tuple] = []
     elements = heading_element.parent.find_all(recursive=False)
-    for header, section in zip(elements, elements[1:]):
+    for header, section in itertools.pairwise(elements):
         if header.name == 'nav':  # type: ignore
             events_element.append(
                 (header, section)

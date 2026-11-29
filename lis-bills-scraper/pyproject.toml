@@ -1,7 +1,9 @@
 [project]
 name = "lis_bills_scraper"
 version = "2.0.0"
-dependencies = []
+dependencies = [
+    'cachetools>=5.5.2', "poliquery"
+]
 
 [build-system]
 requires = ["setuptools>=61.0"]

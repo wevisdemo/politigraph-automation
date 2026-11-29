@@ -1,7 +1,12 @@
-from typing import Dict, Any, List
+import itertools
 import re
 from datetime import datetime
+from typing import Any
+
 from rapidfuzz import distance
+
+from .poliquery_helper import get_politician_prefixes
+
 
 def convert_thai_number_str_to_arabic(thai_string: str) -> str:
     """
@@ -46,6 +51,24 @@ def convert_thai_date_to_universal(thai_date_str:str|None) -> str|None:
     # Format the new datetime object into the desired yyyy-mm-dd string format
     return date_obj.strftime('%Y-%m-%d')
 
+def remove_name_prefix(name: str) -> str:
+    prefixes = []
+    # Try load prefix from politigraph
+    try:
+        prefixes.extend(get_politician_prefixes())
+    except Exception as e:  # noqa: BLE001
+        print(f"failed to connect to politigraph : {e}")
+
+    # Sort unique prefixes by length in descending order
+    sorted_prefixes = sorted(set(prefixes), key=len, reverse=True)
+
+    # Escape each prefix in case it contains regex special characters (e.g. '.')
+    pattern = r"^(" + "|".join(re.escape(p) for p in sorted_prefixes) + r")"
+
+    removed_prefix = re.sub(pattern, "", name).strip()
+
+    return removed_prefix
+
 def extract_vote_num(num_text: str) -> int:
     if re.search(r"(ไม่มี|-)", num_text):
         return 0
@@ -73,17 +96,17 @@ def clean_vote_text(vote_text: str|None) -> str|None:
 
 def extract_vote_count_data(
     vote_text: str|None,
-    vote_option_index: Dict[str, List[str]]|None= {
-        'agree_count': ['เห็นชอบ', 'รับหลักการ', 'เห็นด้วย'],
-        'disagree_count': ['ไม่เห็นชอบ', 'ไม่รับหลักการ', 'ไม่เห็นด้วย'],
-        'abstain_count': ['งดออกเสียง', 'งด'],
-        'novote_count': ['ไม่ลงคะแนน', 'ไม่ลงคะแนนเสียง', 'ไม่ประสงค์ลงคะแนน'],
-    },
+    vote_option_index: dict[str, list[str]]|None=None,
     vote_result:str|None=""
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     
     if not vote_option_index:
-        raise ValueError("Invalid vote option index!!")
+        vote_option_index = {
+            'agree_count': ['เห็นชอบ', 'รับหลักการ', 'เห็นด้วย'],
+            'disagree_count': ['ไม่เห็นชอบ', 'ไม่รับหลักการ', 'ไม่เห็นด้วย'],
+            'abstain_count': ['งดออกเสียง', 'งด'],
+            'novote_count': ['ไม่ลงคะแนน', 'ไม่ลงคะแนนเสียง', 'ไม่ประสงค์ลงคะแนน'],
+        }
     
     if not vote_text:
         return {
@@ -128,10 +151,10 @@ def extract_vote_count_data(
     splited_texts = re.split(r"(\d+\+\d+=\d+|\d+|ไม่มี|-)", vote_text)
     
     # Pair splited texts to get vote count data
-    for key, num_text in zip(splited_texts, splited_texts[1:]):
+    for key, num_text in itertools.pairwise(splited_texts):
         for option, option_texts in vote_option_index.items():
             option_pattern = "|".join(option_texts)
-            if re.search(option_pattern, key) and option not in vote_count_data.keys():
+            if re.search(option_pattern, key) and option not in vote_count_data:
                 vote_count_data[option] = extract_vote_num(num_text)
     
     # If novote_count not present set to 0
@@ -142,7 +165,7 @@ def extract_vote_count_data(
 
 def correct_typo(
     typo_text: str,
-    correct_texts_list: List[str],
+    correct_texts_list: list[str],
     similarity_threshold: int = 90
 ) -> str:
     """

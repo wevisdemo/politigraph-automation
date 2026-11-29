@@ -1,14 +1,13 @@
-from typing import Any
 import re
 from itertools import batched
-from .bills import Bill
+from typing import Any
 
+from .bills import Bill
 from .data_loader import (
-    get_name_index,
     get_cabinet_id_with_prime_minister_name,
+    get_name_index,
 )
-from .utilities import correct_typo
-from thai_name_normalizer import remove_thai_name_prefix
+from .utilities import correct_typo, remove_name_prefix
 
 
 def generate_create_bill_param(bill: Bill) -> dict[str, list]:
@@ -51,7 +50,7 @@ def generate_create_bill_param(bill: Bill) -> dict[str, list]:
     else: # creators is person
         # Load name index
         name_index = get_name_index(bill.get_parliament_term())
-        person_id = name_index.get(remove_thai_name_prefix(proposer_name))
+        person_id = name_index.get(remove_name_prefix(proposer_name))
         creators_param = {
             "Person": {
                 "connect": [
@@ -122,8 +121,8 @@ def generate_co_proposer_connect_param(bill: Bill) -> list[dict[str, Any]] | Non
     
     connect_id_list = []
     for co_proposer in co_proposers:
-        name = co_proposer.get("name")
-        name = remove_thai_name_prefix(name) # remove prefix
+        name = co_proposer.get("name", "")
+        name = remove_name_prefix(name) # remove prefix
         
         # Correct typo
         corrected_name = correct_typo(name, list(name_index.keys()))

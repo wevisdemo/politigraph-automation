@@ -1,12 +1,18 @@
-from typing import List, Dict, Any
 import re
+from typing import Any
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import Tag
 
-from .utilities import convert_thai_date_to_universal, extract_vote_count_data, clean_vote_text, convert_thai_number_str_to_arabic
 from .msbis_scraper import get_msbis_id
+from .utilities import (
+    clean_vote_text,
+    convert_thai_date_to_universal,
+    convert_thai_number_str_to_arabic,
+    extract_vote_count_data,
+)
 
-def construct_info_data(info_text: str) -> Dict[str, Any]:
+
+def construct_info_data(info_text: str) -> dict[str, Any]:
     event_info = {}
     for info_a, info_b in zip(info_text.split("|"), info_text.split("|")[1:]):
         if ":" in info_a:
@@ -21,7 +27,7 @@ def construct_info_data(info_text: str) -> Dict[str, Any]:
             event_info[info_key] = _new_data.strip()
     return event_info
 
-def scrape_bill_info(section_element: Tag) -> Dict[str, Any]:
+def scrape_bill_info(section_element: Tag) -> dict[str, Any]:
     
     # Get info table
     info_table = section_element.find('table')
@@ -73,7 +79,7 @@ def scrape_bill_info(section_element: Tag) -> Dict[str, Any]:
         "recipient": recipient,
     }
     
-def scrape_co_proposer(section_element: Tag) -> Dict[str, Any]:
+def scrape_co_proposer(section_element: Tag) -> dict[str, Any]:
     
     # Get info table
     co_proposer_table = section_element.find('table')
@@ -104,13 +110,13 @@ def scrape_co_proposer(section_element: Tag) -> Dict[str, Any]:
         'co_proposer': co_proposer_list
     }
     
-def scrape_representatives_vote_event(section_element: Tag, vote_session: int=1) -> Dict[str, Any]:
+def scrape_representatives_vote_event(section_element: Tag, vote_session: int=1) -> dict[str, Any]:
     
     # Get info table
     info_table = section_element.find('tbody')
     if not isinstance(info_table, Tag):
         return {
-            "event_type": f"VOTE_EVENT",
+            "event_type": "VOTE_EVENT",
         }
     
     _title_txt = f"MP_{vote_session}"
@@ -159,7 +165,7 @@ def scrape_representatives_vote_event(section_element: Tag, vote_session: int=1)
     vote_date = convert_thai_date_to_universal(raw_vote_date)
     
     event_data = {
-        "event_type": f"VOTE_EVENT",
+        "event_type": "VOTE_EVENT",
         "classification": f"MP_{vote_session}",
         "msbis_id": msbis_id,
         "start_date": vote_date,
@@ -182,13 +188,13 @@ def scrape_representatives_vote_event(section_element: Tag, vote_session: int=1)
     
     return event_data
 
-def scrape_representatives_mp_2(section_element: Tag) -> Dict[str, Any]:
+def scrape_representatives_mp_2(section_element: Tag) -> dict[str, Any]:
     
     # Get info table
     info_table = section_element.find('tbody')
     if not isinstance(info_table, Tag):
         return {
-            "event_type": f"VOTE_EVENT",
+            "event_type": "VOTE_EVENT",
         }
     
     ### Construct info text data ###
@@ -204,7 +210,6 @@ def scrape_representatives_mp_2(section_element: Tag) -> Dict[str, Any]:
     event_info = construct_info_data(info_text)
     
     # Get msbis info
-    term = event_info.get("ชุดที่", None)
     issue_year = event_info.get("ปีที่", None)
     session = event_info.get("สมัย", None)
     issue_number = event_info.get("ครั้งที่", None)
@@ -218,8 +223,8 @@ def scrape_representatives_mp_2(section_element: Tag) -> Dict[str, Any]:
     vote_result = budget_involvement
     
     event_data = {
-        "event_type": f"VOTE_EVENT",
-        "classification": f"MP_2",
+        "event_type": "VOTE_EVENT",
+        "classification": "MP_2",
         "start_date": vote_date,
         "end_date": vote_date,
         "result": vote_result,
@@ -240,13 +245,13 @@ def scrape_representatives_mp_2(section_element: Tag) -> Dict[str, Any]:
     
     return event_data
     
-def scrape_senates_vote_event(section_element: Tag, vote_session: int=1) -> Dict[str, Any]:
+def scrape_senates_vote_event(section_element: Tag, vote_session: int=1) -> dict[str, Any]:
     
     # Get info table
     info_table = section_element.find('tbody')
     if not isinstance(info_table, Tag):
         return {
-            "event_type": f"VOTE_EVENT",
+            "event_type": "VOTE_EVENT",
         }
         
     _title_txt = f"SENATE_{vote_session}"
@@ -289,7 +294,6 @@ def scrape_senates_vote_event(section_element: Tag, vote_session: int=1) -> Dict
             break
         
     # Get session identifier
-    issue_year = event_info.get("ปีที่", None)
     session = event_info.get("สมัย", None)
     
     issue_number = event_info.get("ครั้งที่", None)
@@ -301,7 +305,7 @@ def scrape_senates_vote_event(section_element: Tag, vote_session: int=1) -> Dict
         vote_date = convert_thai_date_to_universal(raw_vote_date)
     
     result_event_data = {
-        "event_type": f"VOTE_EVENT",
+        "event_type": "VOTE_EVENT",
         "classification": f"SENATE_{vote_session}",
         "start_date": vote_date,
         "end_date": vote_date,
@@ -328,14 +332,11 @@ def scrape_senates_vote_event(section_element: Tag, vote_session: int=1) -> Dict
     
     return result_event_data
 
-def scrape_royal_assent(section_element: Tag) -> Dict[str, Any]:
+def scrape_royal_assent(section_element: Tag) -> dict[str, Any]:
     # Get info table
     info_table = section_element.find('tbody')
     if not isinstance(info_table, Tag):
         return {}
-    
-    _title_txt = f"ROYAL_ASSENT"
-    # print("".join(['=' for _ in range(20)]), _title_txt, "".join(['=' for _ in range(20)]))
     
     ### Construct info data ###
     info_text = ""
@@ -348,27 +349,16 @@ def scrape_royal_assent(section_element: Tag) -> Dict[str, Any]:
     # Get royal assent result
     royal_assent_result = event_info.get("พระบรมราชวินิจฉัย", None)
     
-    import json
-    # print(json.dumps(
-    #     event_info,
-    #     indent=2,
-    #     ensure_ascii=False
-    # ))
-    # print("".join(['=' for _ in range(42 + len(_title_txt))]))
-    
     return {
         "event_type": "ROYAL_ASSENT",
         "result": royal_assent_result
     }
     
-def scrape_enact_event(section_element: Tag) -> Dict[str, Any]:
+def scrape_enact_event(section_element: Tag) -> dict[str, Any]:
     # Get info table
     info_table = section_element.find('tbody')
     if not isinstance(info_table, Tag):
         return {}
-    
-    _title_txt = f"ENACT"
-    # print("".join(['=' for _ in range(20)]), _title_txt, "".join(['=' for _ in range(20)]))
     
     ### Construct info data ###
     info_text = ""
@@ -410,25 +400,15 @@ def scrape_enact_event(section_element: Tag) -> Dict[str, Any]:
         "announcement_report_link": announcement_report_link,
     }
     
-    import json
-    # print(json.dumps(
-    #     result_event_data,
-    #     indent=2,
-    #     ensure_ascii=False
-    # ))
-    
-    # print("".join(['=' for _ in range(42 + len(_title_txt))]))
-    
     return result_event_data
 
-def scrape_reject_event(section_element: Tag, default_reject_reason: str="") -> Dict[str, Any]:
+def scrape_reject_event(section_element: Tag, default_reject_reason: str="") -> dict[str, Any]:
     # Get info table
     info_table = section_element.find('tbody')
     if not isinstance(info_table, Tag):
         return {}
     
-    _title_txt = f"REJECT"
-    # print("".join(['=' for _ in range(20)]), _title_txt, "".join(['=' for _ in range(20)]))
+    _title_txt = "REJECT"
     
     ### Construct info data ###
     info_text = ""
@@ -447,25 +427,14 @@ def scrape_reject_event(section_element: Tag, default_reject_reason: str="") -> 
         "event_type": "REJECT",
         "reject_reason": reject_reason if reject_reason else default_reject_reason,
     }
-    
-    import json
-    # print(json.dumps(
-    #     result_event_data,
-    #     indent=2,
-    #     ensure_ascii=False
-    # ))
-    
-    # print("".join(['=' for _ in range(42 + len(_title_txt))]))
+
     return result_event_data
 
-def scrape_merge_event(section_element: Tag) -> Dict[str, Any]:
+def scrape_merge_event(section_element: Tag) -> dict[str, Any]:
     # Get info table
     info_table = section_element.find('table')
     if not isinstance(info_table, Tag):
         return {}
-    
-    _title_txt = f"MERGED"
-    # print("".join(['=' for _ in range(20)]), _title_txt, "".join(['=' for _ in range(20)]))
     
     # Extract table data to dict
     merged_bills = []
@@ -492,13 +461,6 @@ def scrape_merge_event(section_element: Tag) -> Dict[str, Any]:
             'lis_id': int(lis_id)
         })
         
-    import json
-    # print(json.dumps(
-    #     merged_bills,
-    #     indent=2,
-    #     ensure_ascii=False
-    # ))
-    
     result_event_data = {
         "event_type": "MERGE",
         "merged_bills": merged_bills,

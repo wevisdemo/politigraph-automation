@@ -1,30 +1,20 @@
-from typing import Any
-import time
 import asyncio
-from .bills import Bill
-from .events import (
-    BillRejectEvent
-)
-
-from .data_loader import (
-    load_bill_data, 
-    refresh_bill_data,
-    load_parliament_info
-)
-from .param_helper import (
-    generate_create_bill_param,
-    generate_co_proposer_connect_param
-)
-
-from .query_event_helper import create_new_reject_event
+import time
+from typing import Any
 
 from poliquery import (
-    get_apollo_client, 
-    create_bill, 
+    create_bill,
+    get_apollo_client,
     update_bill,
 )
 
+from .bills import Bill
+from .data_loader import load_bill_data, load_parliament_info, refresh_bill_data
+from .events import BillRejectEvent
+from .param_helper import generate_co_proposer_connect_param, generate_create_bill_param
+from .query_event_helper import create_new_reject_event
 from .utilities import get_status_from_raw
+
 
 def find_matching_bill(bill: Bill, parliament_term: int) -> dict[str, Any] | None:
     
@@ -198,15 +188,13 @@ def cleanup_bill(bill: Bill) -> None:
         status = bill.status
         
         # Check if bill reject
-        if status == 'REJECTED':
-            # Check for reject event
-            if not any(
-                type(event) == 'BillRejectEvent' for event in bill.events
-            ):
-                # Add reject event
-                create_new_reject_event(
-                    bill=bill,
-                    event=BillRejectEvent({
-                        'reject_reason': bill.status_raw
-                    })
-                )
+        if status == 'REJECTED' and not any(
+            type(event) == 'BillRejectEvent' for event in bill.events
+        ):
+            # Add reject event
+            create_new_reject_event(
+                bill=bill,
+                event=BillRejectEvent({
+                    'reject_reason': bill.status_raw
+                })
+            )

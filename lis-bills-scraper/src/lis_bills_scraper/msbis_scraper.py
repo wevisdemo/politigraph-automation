@@ -1,11 +1,63 @@
-from typing import List, Dict, Any
 import re
+import time
+import urllib.parse
+from typing import Any
 
+import requests
 from bs4 import BeautifulSoup, Tag
-from cachetools import cached, TTLCache
+from cachetools import TTLCache, cached
 
-from msbis_vote_events_scraper import request_meeting_records, get_pagination_number
 from .utilities import convert_thai_number_str_to_arabic
+
+
+def get_pagination_number(soup):
+    pagination = None
+    for td in reversed(soup.find_all('td')): # reverse to iterate from bottom to top
+        if re.search("^หน้าที่", td.text):
+            pagination = td
+            break
+    if not pagination:
+        return 1
+    pages = pagination.find_all("a")
+    if not pages:
+        return 1
+    return len(pages)
+
+def request_meeting_records(
+    parliament_number, 
+    year, 
+    session_txt,
+    page=1, 
+    msbis_url:str='https://msbis.parliament.go.th/ewtadmin/ewt/parliament_report/main_warehouse_list_test_sql.php'
+):
+    params = {
+        "id": 1,
+        "level": 5,
+        "yearno": parliament_number,
+        "year": year,
+        "offset": (page - 1) * 20,  # Assuming 20 records per page
+        "session_name": urllib.parse.quote_plus(session_txt, encoding='tis-620')
+    }
+    break_i = 0
+    response = None
+    while True:
+        try:
+            if break_i >= 5:
+                break
+            response = requests.get(msbis_url, params=params)
+            if response.status_code != 200:
+                break_i += 1
+                time.sleep(30 if response.status_code == 503 else 5)
+                continue
+                
+            break
+        except:  # noqa: E722
+            break_i += 1
+            time.sleep(10)
+    
+    if not response:
+        return
+    return response
 
 def get_issue_number(text: str) -> int|None:
     match_issue_number = re.search(r"ครั้งที่\s?(\d+)", text)
@@ -15,7 +67,7 @@ def get_issue_number(text: str) -> int|None:
 
 def get_meeting_list_from_page(
     table_element: Tag
- )-> List[Dict[str, Any]]:
+ )-> list[dict[str, Any]]:
     
     meeting_list = []
 
@@ -52,7 +104,7 @@ def get_msbis_meeting_list(
     term: str|None,
     issue_year: str|None,
     session: str|None,
- ) -> List[Dict[str, Any]]:
+ ) -> list[dict[str, Any]]:
     
     meeting_list = []
     

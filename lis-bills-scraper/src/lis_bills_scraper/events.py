@@ -1,5 +1,6 @@
 from typing import Any
 
+
 class PrettyType(type):
     def __repr__(self):
         return self.__name__
@@ -58,8 +59,6 @@ class BillVoteEvent(BillEvent):
         return vote_event_dict
     
 class BillMergeEvent(BillEvent):
-    
-    merged_bills: list[dict[str, str]] = []
     
     def __init__(
         self,

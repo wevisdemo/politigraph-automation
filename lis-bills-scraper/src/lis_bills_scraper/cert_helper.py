@@ -1,5 +1,8 @@
-import os, tempfile
-from cachetools import cached, TTLCache
+import os
+import tempfile
+
+from cachetools import TTLCache, cached
+
 
 @cached(cache=TTLCache(maxsize=64, ttl=60))
 def create_temp_cert_file():
@@ -10,7 +13,7 @@ def create_temp_cert_file():
     
     # Create temporary files
     with tempfile.NamedTemporaryFile(delete=False) as f_cert, \
-        tempfile.NamedTemporaryFile(delete=False) as f_key:
+        tempfile.NamedTemporaryFile(delete=False):
         f_cert.write(CLIENT_CERT_STRING.encode("utf-8"))
         f_cert.seek(0)
         

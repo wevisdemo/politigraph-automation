@@ -7,6 +7,7 @@ from poliquery import (
     create_reject_event,
     create_royal_assent_event,
     get_apollo_client,
+    get_merge_events,
     update_bill,
 )
 
@@ -87,6 +88,26 @@ def update_bill_events(bill: Bill) -> None:
         ):  
             # TODO: update bill event instead
             continue
+        
+        if str(type(event)) == 'BillMergeEvent':
+            merge_events = asyncio.run(get_merge_events(
+                client=get_apollo_client(),
+                fields=['id', 'bills { id lis_ids }'],
+                params={
+                    "where": {
+                        "bills": {
+                            "some": {
+                                "lis_ids": {
+                                    "includes": bill.lis_id
+                                }
+                            }
+                        }
+                    }
+                }
+            ))
+            print(merge_events)
+            if len(merge_events) > 0:
+                continue
             
         dispatcher = BILL_EVENTS_CREATE_DISPATCHER.get(str(type(event)))
         if dispatcher is not None:
@@ -222,6 +243,8 @@ def create_new_merge_event(bill: Bill, event: BillMergeEvent) -> None:
     print(f"created new {type(event)} ...")
     print(f"ID : {result['createBillMergeEvents']['billMergeEvents'][0]['id']}")
     refresh_bill_data(bill.get_parliament_term()) # refresh to upadate bill events
+    import time
+    time.sleep(1)
     print("+ + + + +")
     
 def create_new_royal_assent_event(bill: Bill, event: BillRoyalAssentEvent) -> None:
