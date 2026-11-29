@@ -1,12 +1,13 @@
-from typing import List, Dict, Any
-from gql import gql
-from gql import Client
+from typing import Any
+
+from gql import Client, gql
 
 from .schema import get_allowed_fields_for_type
 
-async def get_royal_assent_events(client:Client, fields:List[str], params:Dict={}) -> List[Dict[str, Any]]:
+
+async def get_merge_events(client:Client, fields:list[str], params:dict|None=None) -> list[dict[str, Any]]:
     """
-    Query BillRoyalAssentEvents node data with given fields.
+    Query BillMergeEvent node data with given fields.
 
     Args:
         client: gql.Client
@@ -14,14 +15,14 @@ async def get_royal_assent_events(client:Client, fields:List[str], params:Dict={
         fields: list
             Field of data to query.
         params: dict, optional
-            Dictionary object of query parameter.
+            dictionary object of query parameter.
 
     Returns:
-        A list of BillRoyalAssentEvents data.
+        A list of BillMergeEvent data.
     """
     
     # Load schema to get valid fields
-    valid_property = await get_allowed_fields_for_type(client=client, type_name='BillRoyalAssentEvent')
+    valid_property = await get_allowed_fields_for_type(client=client, type_name='BillMergeEvent')
     
     # Check if any fields in the list is invalid
     import re
@@ -30,8 +31,8 @@ async def get_royal_assent_events(client:Client, fields:List[str], params:Dict={
 
     fields_string = "\n            ".join(fields)
     query_string = f"""
-    query BillRoyalAssentEvents($where: BillRoyalAssentEventWhere, $sort: [BillRoyalAssentEventSort!]) {{
-        billRoyalAssentEvents(where: $where, sort: $sort) {{
+    query BillMergeEvents($where: BillMergeEventWhere, $sort: [BillMergeEventSort!]) {{
+        billMergeEvents(where: $where, sort: $sort) {{
             {fields_string}
         }}
     }}
@@ -39,18 +40,18 @@ async def get_royal_assent_events(client:Client, fields:List[str], params:Dict={
     query = gql(query_string)
     async with client as session:
         result = await session.execute(query, variable_values=params)  
-        return result['billRoyalAssentEvents']
+        return result['billMergeEvents']
     
-async def create_royal_assent_event(client: Client, params: dict) -> Dict[str, Any]:
+async def create_merge_event(client: Client, params: dict) -> dict[str, Any]:
     query = gql(
     """
-    mutation Mutation($input: [BillRoyalAssentEventCreateInput!]!) {
-        createBillRoyalAssentEvents(input: $input) {
+    mutation CreateBillMergeEvents($input: [BillMergeEventCreateInput!]!) {
+        createBillMergeEvents(input: $input) {
             info {
                 nodesCreated
                 relationshipsCreated
             }
-            billRoyalAssentEvents {
+            billMergeEvents {
                 id
             }
         }
@@ -61,16 +62,16 @@ async def create_royal_assent_event(client: Client, params: dict) -> Dict[str, A
         result = await session.execute(query, variable_values=params)  
         return result
     
-async def update_royal_assent_event(client: Client, params: dict):
+async def update_merge_event(client: Client, params: dict):
     query = gql(
     """
-    mutation UpdateBillRoyalAssentEvents($where: BillRoyalAssentEventWhere, $update: BillRoyalAssentEventUpdateInput) {
-        updateBillRoyalAssentEvents(where: $where, update: $update) {
+    mutation UpdateBillMergeEvents($where: BillMergeEventWhere, $update: BillMergeEventUpdateInput) {
+        updateBillMergeEvents(where: $where, update: $update) {
             info {
-                nodesCreated
-                nodesDeleted
-                relationshipsCreated
-                relationshipsDeleted
+            nodesCreated
+            nodesDeleted
+            relationshipsCreated
+            relationshipsDeleted
             }
         }
     }
@@ -79,12 +80,12 @@ async def update_royal_assent_event(client: Client, params: dict):
     async with client as session:
         result = await session.execute(query, variable_values=params)  
         return result 
-    
-async def agg_count_royal_assent_events(client: Client, params: dict) -> int:
+
+async def agg_count_merge_event(client: Client, params: dict) -> int:
     query = gql(
     """
-    query BillRoyalAssentEventsConnection {
-        billRoyalAssentEventsConnection {
+    query BillMergeEventsConnection($where: BillMergeEventWhere) {
+        billMergeEventsConnection(where: $where) {
             aggregate {
                 count {
                     nodes
@@ -96,4 +97,4 @@ async def agg_count_royal_assent_events(client: Client, params: dict) -> int:
     )
     async with client as session:
         result = await session.execute(query, variable_values=params)  
-        return result['billRoyalAssentEventsConnection']['aggregate']['count']['nodes']
+        return result['billMergeEventsConnection']['aggregate']['count']['nodes']

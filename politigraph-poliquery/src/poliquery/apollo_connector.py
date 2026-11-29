@@ -1,16 +1,13 @@
 import os
 
+from cachetools import TTLCache, cached
 from dotenv import load_dotenv
-from gql.transport.aiohttp import AIOHTTPTransport
 from gql import Client
+from gql.transport.aiohttp import AIOHTTPTransport
 
-from cachetools import cached, TTLCache
 
 @cached(cache=TTLCache(maxsize=1024, ttl=300))
-def get_apollo_client(
-    subscribtion_endpoint='',
-    token=''
-) -> Client:
+def get_apollo_client() -> Client:
     
     load_dotenv()
     
@@ -21,7 +18,6 @@ def get_apollo_client(
     if not SUBSCRIBTION_ENDPOINT:
         raise TypeError("Invalid SUBSCRIBTION_ENDPOINT!")
     
-    print(f"--- Initiate Apollo Client ---") # TODO remove print
     transport = AIOHTTPTransport(
         url=SUBSCRIBTION_ENDPOINT, 
         headers={

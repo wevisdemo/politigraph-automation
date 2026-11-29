@@ -1,11 +1,11 @@
 [project]
 name = "poliquery"
-version = "1.0.0"
+version = "2.0.0"
+description = "Package for query and mutate data on politigraph"
 dependencies = [
     'pandas>=2.1.1', 'python-dotenv',
     'gql>=3.5.0', 'aiohttp', 'requests', 
     'cachetools>=5.5.2', 'aiocache>=0.12.3',
-    'thai_name_normalizer'
 ]
 
 [build-system]

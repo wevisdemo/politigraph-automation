@@ -1,12 +1,13 @@
-from typing import List, Dict, Any
-from gql import gql
-from gql import Client
+from typing import Any
+
+from gql import Client, gql
 
 from .schema import get_allowed_fields_for_type
 
-async def get_bills(client:Client, fields:List[str], params:Dict={}) -> List[Dict[str, Any]]:
+
+async def get_persons(client:Client, fields:list[str], params:dict|None=None) -> list[dict[str, Any]]:
     """
-    Query Bills node data with given fields.
+    Query Person node data with given fields.
 
     Args:
         client: gql.Client
@@ -14,14 +15,14 @@ async def get_bills(client:Client, fields:List[str], params:Dict={}) -> List[Dic
         fields: list
             Field of data to query.
         params: dict, optional
-            Dictionary object of query parameter.
+            dictionary object of query parameter.
 
     Returns:
-        A list of bill data.
+        A list of people data.
     """
     
     # Load schema to get valid fields
-    valid_property = await get_allowed_fields_for_type(client=client, type_name='Bill')
+    valid_property = await get_allowed_fields_for_type(client=client, type_name='Person')
     
     # Check if any fields in the list is invalid
     import re
@@ -30,8 +31,8 @@ async def get_bills(client:Client, fields:List[str], params:Dict={}) -> List[Dic
 
     fields_string = "\n            ".join(fields)
     query_string = f"""
-    query Bills($where: BillWhere, $sort: [BillSort!]) {{
-        bills(where: $where, sort: $sort) {{
+    query Query($where: PersonWhere, $sort: [PersonSort!]) {{
+        people(where: $where, sort: $sort) {{
             {fields_string}
         }}
     }}
@@ -39,20 +40,35 @@ async def get_bills(client:Client, fields:List[str], params:Dict={}) -> List[Dic
     query = gql(query_string)
     async with client as session:
         result = await session.execute(query, variable_values=params)  
-        return result['bills']
-    
-async def create_bill(client: Client, params: dict):
+        return result['people']
+
+async def create_person(client: Client, params: dict):
     query = gql(
     """
-    mutation Mutation($input: [BillCreateInput!]!) {
-        createBills(input: $input) {
+    mutation Mutation($input: [PersonCreateInput!]!) {
+        createPeople(input: $input) {
+          people {
+            id
+            prefix
+            name
+          }
+        }
+    }
+    """
+    )
+
+    async with client as session:
+        result = await session.execute(query, variable_values=params)  
+        return result   
+    
+async def update_person(client: Client, params: dict):
+    query = gql(
+    """
+    mutation Mutation($update: PersonUpdateInput, $where: PersonWhere) {
+        updatePeople(update: $update, where: $where) {
             info {
                 nodesCreated
                 relationshipsCreated
-            }
-            bills {
-                id
-                title
             }
         }
     }
@@ -61,22 +77,4 @@ async def create_bill(client: Client, params: dict):
 
     async with client as session:
         result = await session.execute(query, variable_values=params)  
-        return result
-    
-async def update_bill(client: Client, params: dict):
-    query = gql(
-    """
-    mutation Mutation($where: BillWhere, $update: BillUpdateInput) {
-        updateBills(where: $where, update: $update) {
-            info {
-                nodesCreated
-                relationshipsCreated
-            }
-        }
-    }
-    """
-    )
-    
-    async with client as session:
-        result = await session.execute(query, variable_values=params)  
-        return result
+        return result    

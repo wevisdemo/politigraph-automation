@@ -1,10 +1,11 @@
-from typing import List, Dict, Any
-from gql import gql
-from gql import Client
+from typing import Any
+
+from gql import Client, gql
 
 from .schema import get_allowed_fields_for_type
 
-async def get_posts(client:Client, fields:List[str], params:Dict={}) -> List[Dict[str, Any]]:
+
+async def get_posts(client:Client, fields:list[str], params:dict|None=None) -> list[dict[str, Any]]:
     """
     Query Post node data with given fields.
 
@@ -14,7 +15,7 @@ async def get_posts(client:Client, fields:List[str], params:Dict={}) -> List[Dic
         fields: list
             Field of data to query.
         params: dict, optional
-            Dictionary object of query parameter.
+            dictionary object of query parameter.
 
     Returns:
         A list of membership data.

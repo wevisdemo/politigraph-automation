@@ -1,10 +1,11 @@
-from typing import List, Dict, Any
-from gql import gql
-from gql import Client
+from typing import Any
+
+from gql import Client, gql
 
 from .schema import get_allowed_fields_for_type
 
-async def get_reject_events(client:Client, fields:List[str], params:Dict={}) -> List[Dict[str, Any]]:
+
+async def get_reject_events(client:Client, fields:list[str], params:dict|None=None) -> list[dict[str, Any]]:
     """
     Query BillRejectEvents node data with given fields.
 
@@ -14,7 +15,7 @@ async def get_reject_events(client:Client, fields:List[str], params:Dict={}) -> 
         fields: list
             Field of data to query.
         params: dict, optional
-            Dictionary object of query parameter.
+            dictionary object of query parameter.
 
     Returns:
         A list of BillRejectEvents data.
@@ -41,7 +42,7 @@ async def get_reject_events(client:Client, fields:List[str], params:Dict={}) -> 
         result = await session.execute(query, variable_values=params)  
         return result['billRejectEvents']
     
-async def create_reject_event(client: Client, params: dict) -> Dict[str, Any]:
+async def create_reject_event(client: Client, params: dict) -> dict[str, Any]:
     query = gql(
     """
     mutation CreateBillRejectEvents($input: [BillRejectEventCreateInput!]!) {
@@ -110,4 +111,4 @@ async def delete_reject_event(client: Client, params: dict) -> None:
     """
     )
     async with client as session:
-        result = await session.execute(query, variable_values=params)  
+        await session.execute(query, variable_values=params)  

@@ -1,6 +1,5 @@
-from typing import Set
-from gql import gql, Client
-from aiocache import cached, Cache
+from aiocache import Cache, cached
+from gql import Client, gql
 
 TYPE_QUERY = gql("""
     query GetTypeFields($typeName: String!) {
