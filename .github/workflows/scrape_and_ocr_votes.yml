@@ -40,13 +40,13 @@ jobs:
           create_credentials_file: true
 
       - name: Scrap & add new VoteEvents
-        run: uv run scripts/scrape_vote_events.py
+        run: uv run scripts/scrape_vote_docs.py
         env:
           POLITIGRAPH_SUBSCRIBTION_ENDPOINT: "${{ secrets.POLITIGRAPH_SUBSCRIBTION_ENDPOINT }}"
           POLITIGRAPH_TOKEN: "${{ secrets.POLITIGRAPH_TOKEN }}"
 
       - name: OCR & add new Votes log
-        run: uv run scripts/ocr_vote_docs.py
+        run: uv run scripts/ocr_vote_events.py
         env:
           POLITIGRAPH_SUBSCRIBTION_ENDPOINT: "${{ secrets.POLITIGRAPH_SUBSCRIBTION_ENDPOINT }}"
           POLITIGRAPH_TOKEN: "${{ secrets.POLITIGRAPH_TOKEN }}"
