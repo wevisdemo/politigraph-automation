@@ -1,7 +1,9 @@
 [project]
 name = "vote_log_manager"
 version = "1.0.0"
-dependencies = []
+dependencies = [
+    "rapidfuzz>=3.14.6", "cachetools>=7.2.0", "poliquery"
+]
 
 [build-system]
 requires = ["setuptools>=61.0"]

@@ -4,14 +4,17 @@ from pathlib import Path
 
 import pandas as pd
 from poliquery import (
-    add_votes_to_vote_event,
     get_apollo_client,
     get_organizations,
+    update_organiztion,
+    update_person,
+)
+
+from .poliquery_helper import (
+    add_votes_to_vote_event,
     get_political_parties,
     get_politician_name_index,
     get_votes_from_vote_event,
-    update_organiztion,
-    update_person,
     update_vote_event_validation_data,
 )
 
@@ -170,7 +173,7 @@ def add_votes(
         batch_max=10
     )
     
-    # Update vote -> people connection
+    # # Update vote -> people connection
     update_vote_voter_connections(
         vote_event_id=vote_event_id,
     )

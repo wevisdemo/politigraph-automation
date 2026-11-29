@@ -3,8 +3,12 @@ import re
 import pandas as pd
 from rapidfuzz import distance
 
-from poliquery import get_political_parties
-
+from .constants import VOTE_OPTION_VARIANTS
+from .poliquery_helper import (
+    get_political_parties,
+    get_politician_prefixes,
+    get_representative_members,
+)
 from .prefixes_helper import get_thai_name_prefixes
 from .text_helper import correct_typo
 
@@ -16,13 +20,7 @@ def get_text_number_in_text(text: str) -> str:
 
 def normalize_vote_option(
     option_text: str,
-    vote_option_index: dict[str, list[str]] = {
-        'เห็นด้วย': ['เห็นชอบ', 'รับหลักการ', 'เห็นด้วย'],
-        'ไม่เห็นด้วย': ['ไม่เห็นชอบ', 'ไม่รับหลักการ', 'ไม่เห็นด้วย'],
-        'งดออกเสียง': ['งดออกเสียง', 'งด'],
-        'ไม่ลงคะแนนเสียง': ['ไม่ลงคะแนน', 'ไม่ลงคะแนนเสียง', 'ไม่ประสงค์ลงคะแนน'],
-        'ลา / ขาดลงมติ': ['ลา', 'ขาด', 'ขาดลงมติ', 'ขาดประชุม'],
-    },
+    vote_option_index: dict[str, list[str]] = VOTE_OPTION_VARIANTS,
     critical_prefixes: tuple[str, ...] = ("ไม่", "งด")
 ) -> str:
     option_text = option_text.strip()
@@ -69,9 +67,8 @@ def remove_name_prefix(name: str) -> str:
     prefixes = get_thai_name_prefixes()
     # Try load prefix from politigraph
     try:
-        from poliquery import get_politician_prefixes
         prefixes.extend(get_politician_prefixes())
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"failed to connect to politigraph : {e}")
 
     # Sort unique prefixes by length in descending order
@@ -88,13 +85,12 @@ def correct_thai_name(name: str) -> str:
 
     # Try load names from politigraph
     try:
-        from poliquery import get_representative_members_name
-        representatives = get_representative_members_name()
+        representatives = get_representative_members()
         names_list = [
             person.get('name', '') for person in representatives
         ]
         return correct_typo(name, names_list)
-    except:
+    except:  # noqa: E722
         return name
 
 def clean_voter_affiliation(voter_affiliation: str) -> str:
