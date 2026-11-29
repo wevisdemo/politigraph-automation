@@ -40,7 +40,7 @@ def get_classification(full_text: str, classification_type: str) -> str:
 
     # วาระ 1-3
     classification_num = None
-    match = re.search(r"วาระที่(หนึ่ง|สอง|สาม|[1-3๑-๓])", full_text)
+    match = re.search(r"วาระที่\s?(หนึ่ง|สอง|สาม|[1-3๑-๓])", full_text)
     if match:
         classification_num = CLASSIFICATION_MAP.get(match.group(1)) if match else None
         return f"{classification_type}_{classification_num}"
@@ -138,10 +138,17 @@ def extract_vote_log_info(
     )
 
     # Get vote title
-    match_title = re.search(r"ร่าง(.|\n)+?(?=ซึ่ง)", full_text)
+    match_title = re.search(r"ร่าง(.|\n)+?(?=ซึ่ง|หน้า|วาระ)", full_text)
     if match_title:
         title = match_title.group(0)
         title = title.replace("\n", " ")
+        
+        # Check for proposer in title
+        proposer_match = re.search(r"ซึ่ง(.|\n)+?เป็นผู้เสนอ", full_text)
+        if proposer_match:
+            title += " " + proposer_match.group(0)
+        
+        title = re.sub(r"\s+", " ", title)
         title = title.strip()
     else: # Combine bbox of texts
         if table_start_bbox:
