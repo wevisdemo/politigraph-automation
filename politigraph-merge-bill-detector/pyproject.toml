@@ -1,7 +1,9 @@
 [project]
 name = "merge_bill_updater"
 version = "0.1.0"
-dependencies = []
+dependencies = [
+    "poliquery"
+]
 
 [build-system]
 requires = ["setuptools>=61.0"]

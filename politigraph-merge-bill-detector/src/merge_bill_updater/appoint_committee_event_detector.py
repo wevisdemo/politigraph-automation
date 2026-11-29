@@ -1,8 +1,8 @@
-from typing import List, Dict, Any, Tuple
-
-import re
-import os, requests
+import itertools
+import os
 import tempfile
+
+import requests
 from bs4 import BeautifulSoup, Tag
 
 APPOINT_COMMITEE_SECTION_TITLE = "ข้อมูลแต่งตั้งคณะกรรมาธิการสภาผู้แทนราษฎร"
@@ -16,7 +16,7 @@ def create_temp_cert_file():
     
     # Create temporary files
     with tempfile.NamedTemporaryFile(delete=False) as f_cert, \
-        tempfile.NamedTemporaryFile(delete=False) as f_key:
+        tempfile.NamedTemporaryFile(delete=False):
         f_cert.write(CLIENT_CERT_STRING.encode("utf-8"))
         f_cert.seek(0)
         
@@ -34,7 +34,7 @@ def get_attached_doc(section: Tag) -> str|None:
         doc_url = a_element['href'] # type: ignore
         return doc_url # type: ignore
 
-def get_appoint_committee_event_doc(lis_url: str) -> List[str|None]:
+def get_appoint_committee_event_doc(lis_url: str) -> list[str|None]:
     
     cert_file_path = create_temp_cert_file()
     response = requests.get(lis_url, verify=cert_file_path)
@@ -49,9 +49,9 @@ def get_appoint_committee_event_doc(lis_url: str) -> List[str|None]:
         raise ValueError(f"No Bill heading parent at {lis_url}")
     
     # Loop through to get all event's sections
-    doc_urls: List[str|None] = [None, None]
+    doc_urls: list[str|None] = [None, None]
     elements = heading_element.parent.find_all(recursive=False)
-    for header, section in zip(elements, elements[1:]):
+    for header, section in itertools.pairwise(elements):
         section_title = header.get_text(strip=True)
         if section_title == APPOINT_COMMITEE_SECTION_TITLE:
             doc_url = get_attached_doc(section) # type: ignore
