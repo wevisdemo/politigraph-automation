@@ -73,6 +73,7 @@ def main():
                 {
                     "title": vote_log.get_title(),
                     "classification": vote_log.get_classification(),
+                    "msbis_id": vote_event['msbis_id'],
                     "start_date": vote_log.get_start_date(),
                     "end_date": vote_log.get_start_date(),
                     "agree_count": vote_count.get('agree_count'),
