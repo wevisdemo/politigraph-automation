@@ -318,34 +318,43 @@ def create_new_royal_assent_event(bill: Bill, event: BillRoyalAssentEvent) -> No
 def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
     
     param = {
-        "title": event.title,
-        "start_date": event.date,
-        "end_date": event.date,
-        "bill": {
-            "connect": [
-                {
-                "where": {
-                    "node": {
-                        "id": {
-                            "eq": bill.id
-                        }
-                    }
-                }
-                }
-            ]
+        "where": {
+            "id": {
+                "eq": bill.id
+            }
         },
-        "links": {
-            "create": [
-                {
-                    "node": {
-                        "note": "ราชกิจจานุเบกษา",
-                        "url": event.announcement_report_link
+        "update": {
+            "status": {
+                "set": "ENACTED"
+            },
+            "events": {
+                "BillEnactEvent": [
+                    {
+                        "create": [
+                            {
+                                "node": {
+                                    "title": event.title,
+                                    "start_date": event.date,
+                                    "end_date": event.date,
+                                    "links": {
+                                        "create": [
+                                            {
+                                                "node": {
+                                                    "note": "ราชกิจจานุเบกษา",
+                                                    "url": event.announcement_report_link
+                                                }
+                                            }
+                                        ]
+                                    },
+                                    "publish_status": "PUBLISHED"
+                                }
+                            }
+                        ]
                     }
-                }
-            ]
-        },
-        "publish_status": "PUBLISHED"
-    }
+                ]
+            }
+        }
+        }
     
     # Create new BillEnactEvent
     create_bill_enact_event_param = {
@@ -354,48 +363,9 @@ def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
         ]
     }
     
-    result = asyncio.run(create_enact_event(
-        client=get_apollo_client(),
-        params=create_bill_enact_event_param
-    ))
-    new_enact_event_id = result['createBillEnactEvents']['billEnactEvents'][0]['id']
-    print(f"created new {type(event)} ...")
-    print(f"ID : {new_enact_event_id}")
-    # Connect EnactEvent to Bill & Update status to ENACTED
-    bill.status = 'ENACTED'
-    print("+ + + + +")
-    update_bill_param = {
-        "where": {
-            "id": {
-                "eq": bill.id
-            }
-        },
-        "update": {
-            "events": {
-                "BillEnactEvent": [
-                    {
-                        "connect": [
-                            {
-                                "where": {
-                                    "node": {
-                                        "id": {
-                                            "eq": new_enact_event_id
-                                        }
-                                    }
-                                }
-                            }
-                        ]
-                    }
-                ]
-            },
-            "status": {
-                "set": "ENACTED"
-            }
-        }
-    }
     asyncio.run(update_bill(
         client=get_apollo_client(),
-        params=update_bill_param
+        params=create_bill_enact_event_param
     ))
     refresh_bill_data(bill.get_parliament_term())
 
