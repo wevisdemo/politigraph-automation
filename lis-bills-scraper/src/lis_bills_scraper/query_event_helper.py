@@ -250,41 +250,6 @@ def create_new_merge_event(bill: Bill, event: BillMergeEvent) -> None:
 def create_new_royal_assent_event(bill: Bill, event: BillRoyalAssentEvent) -> None:
     
     param = {
-      "result": event.result,
-        "bill": {
-            "connect": [
-                {
-                    "where": {
-                        "node": {
-                            "id": {
-                                "eq": bill.id
-                            }
-                        }
-                    }
-                }
-            ]
-        },
-        "publish_status": "PUBLISHED"
-    }
-    
-    # Create new BillRoyalAssentEvent
-    create_bill_royal_assent_event_param = {
-        "input": [
-            param
-        ]
-    }
-    
-    result = asyncio.run(create_royal_assent_event(
-        client=get_apollo_client(),
-        params=create_bill_royal_assent_event_param
-    ))
-    new_royal_assent_event_id = result['createBillRoyalAssentEvents']['billRoyalAssentEvents'][0]['id']
-    print(f"created new {type(event)} ...")
-    print(f"ID : {new_royal_assent_event_id}")
-    print("+ + + + +")
-    
-    # Connect BillRoyalAssentEvent to Bill
-    update_bill_param = {
         "where": {
             "id": {
                 "eq": bill.id
@@ -294,14 +259,11 @@ def create_new_royal_assent_event(bill: Bill, event: BillRoyalAssentEvent) -> No
             "events": {
                 "BillRoyalAssentEvent": [
                     {
-                        "connect": [
+                        "create": [
                             {
-                                "where": {
-                                    "node": {
-                                        "id": {
-                                            "eq": new_royal_assent_event_id
-                                        }
-                                    }
+                                "node": {
+                                    "result": event.result,
+                                    "publish_status": "PUBLISHED"
                                 }
                             }
                         ]
@@ -310,9 +272,13 @@ def create_new_royal_assent_event(bill: Bill, event: BillRoyalAssentEvent) -> No
             }
         }
     }
+    
+    print(f"created new {type(event)} ...")
+    print("+ + + + +")
+    
     asyncio.run(update_bill(
         client=get_apollo_client(),
-        params=update_bill_param
+        params=param
     ))
     
 def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
