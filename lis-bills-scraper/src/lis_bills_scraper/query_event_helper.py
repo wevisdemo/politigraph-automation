@@ -322,17 +322,15 @@ def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
         }
         }
     
-    # Create new BillEnactEvent
-    create_bill_enact_event_param = {
-        "input": [
-            param
-        ]
-    }
+    print(f"created new {type(event)} ...")
+    print("+ + + + +")
     
     asyncio.run(update_bill(
         client=get_apollo_client(),
-        params=create_bill_enact_event_param
+        params=param
     ))
+    print(f"created new {type(event)} ...")
+    print("+ + + + +")
     refresh_bill_data(bill.get_parliament_term())
 
 def create_new_reject_event(bill: Bill, event: BillRejectEvent) -> None:
