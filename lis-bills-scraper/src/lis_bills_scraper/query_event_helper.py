@@ -372,75 +372,34 @@ def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
 def create_new_reject_event(bill: Bill, event: BillRejectEvent) -> None:
     
     param = {
-        "reject_reason": event.reject_reason,
-        "bill": {
-            "connect": [
-                {
-                "where": {
-                    "node": {
-                        "id": {
-                            "eq": bill.id
-                        }
-                    }
-                }
-                }
-            ]
-        },
-        "publish_status": "PUBLISHED"
-    }
-    
-    # Create new BillRejectEvent
-    create_bill_reject_event_param = {
-        "input": [
-            param
-        ]
-    }
-    
-    result = asyncio.run(create_reject_event(
-        client=get_apollo_client(),
-        params=create_bill_reject_event_param
-    ))
-    new_reject_event_id = result['createBillRejectEvents']['billRejectEvents'][0]['id']
-    print(f"created new {type(event)} ...")
-    print(f"ID : {new_reject_event_id}")
-    
-    # Update status to REJECTED
-    bill.status = 'REJECTED'
-    print("updated status to : REJECTED")
-    print("+ + + + +")
-    # Connect BillRejectEvent to Bill & Update status to REJECTED
-    update_bill_param = {
         "where": {
             "id": {
                 "eq": bill.id
             }
         },
         "update": {
+            "status": {
+                "set": "REJECTED"
+            },
             "events": {
                 "BillRejectEvent": [
                     {
-                        "connect": [
-                            {
-                                "where": {
-                                    "node": {
-                                        "id": {
-                                            "eq": new_reject_event_id
-                                        }
-                                    }
-                                }
+                    "create": [
+                        {
+                            "node": {
+                                "reject_reason": event.reject_reason,
+                                "publish_status": "PUBLISHED"
                             }
-                        ]
+                        }
+                    ]
                     }
                 ]
-            },
-            "status": {
-                "set": "REJECTED"
             }
         }
     }
     asyncio.run(update_bill(
         client=get_apollo_client(),
-        params=update_bill_param
+        params=param
     ))
     refresh_bill_data(bill.get_parliament_term())
 
