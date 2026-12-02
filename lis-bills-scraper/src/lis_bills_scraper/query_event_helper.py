@@ -273,13 +273,13 @@ def create_new_royal_assent_event(bill: Bill, event: BillRoyalAssentEvent) -> No
         }
     }
     
-    print(f"created new {type(event)} ...")
-    print("+ + + + +")
-    
     asyncio.run(update_bill(
         client=get_apollo_client(),
         params=param
     ))
+    print(f"created new {type(event)} ...")
+    print("+ + + + +")
+    refresh_bill_data(bill.get_parliament_term())
     
 def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
     
@@ -322,9 +322,6 @@ def create_new_enact_event(bill: Bill, event: BillEnactEvent) -> None:
         }
         }
     
-    print(f"created new {type(event)} ...")
-    print("+ + + + +")
-    
     asyncio.run(update_bill(
         client=get_apollo_client(),
         params=param
@@ -361,10 +358,13 @@ def create_new_reject_event(bill: Bill, event: BillRejectEvent) -> None:
             }
         }
     }
+    
     asyncio.run(update_bill(
         client=get_apollo_client(),
         params=param
     ))
+    print(f"created new {type(event)} ...")
+    print("+ + + + +")
     refresh_bill_data(bill.get_parliament_term())
 
 BILL_EVENTS_CREATE_DISPATCHER = {
