@@ -51,8 +51,8 @@ def get_classification(full_text: str, classification_type: str) -> str:
         classification_num = 1
         return f"{classification_type}_{classification_num}"
     
-    senate_2_match = re.search(r"มาตรา\s?\d+(.|\n)+?(เพิ่มมาตรา|แก้ไข)(.|\n)+?คงไว้", full_text)
-    if senate_2_match:
+    class_2_match = re.search(r"มาตรา\s?\d+(.|\n)+?(เพิ่มมาตรา|แก้ไข)(.|\n)+?คงไว้", full_text)
+    if class_2_match:
         classification_num = 2
         return f"{classification_type}_{classification_num}"
     
