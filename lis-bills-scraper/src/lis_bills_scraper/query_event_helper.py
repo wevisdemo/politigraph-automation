@@ -102,7 +102,6 @@ def update_bill_events(bill: Bill) -> None:
                     }
                 }
             ))
-            print(merge_events)
             if len(merge_events) > 0:
                 continue
             
