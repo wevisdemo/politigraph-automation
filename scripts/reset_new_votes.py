@@ -2,7 +2,7 @@ import asyncio
 from pathlib import Path
 
 import pandas as pd
-from poliquery import delete_votes, get_apollo_client
+from poliquery import get_apollo_client, update_vote_event
 from vote_log_manager import add_votes
 from vote_log_manager.data_cleaner import clean_votes_df
 
@@ -19,15 +19,24 @@ def main() -> None:
     votes_df = clean_votes_df(votes_df)
     
     # Delete votes
-    asyncio.run(delete_votes(
+    asyncio.run(update_vote_event(
         client=get_apollo_client(),
         params={
             "where": {
-                "vote_event": {
-                    "id": {
-                        "eq": VOTE_EVENT_ID
-                    }
+                "id": {
+                    "eq": VOTE_EVENT_ID
                 }
+            },
+            "update": {
+                "votes": [
+                    {
+                        "delete": [
+                            {
+                                "where": {}
+                            }
+                        ]
+                    }
+                ]
             }
         }
     ))
