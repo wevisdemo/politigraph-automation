@@ -40,6 +40,7 @@ bills_scraper = [
 ]
 membership_auto = [
     "requests>=2.34.2",
+    "opencv-python>=5.0.0.93",
     "membership-automation",
 ]
 
