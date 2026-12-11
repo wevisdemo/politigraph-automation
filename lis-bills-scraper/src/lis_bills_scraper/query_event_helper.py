@@ -55,10 +55,12 @@ def update_bill_events(bill: Bill) -> None:
         ),
         None
     )
-    if not matched_bill: # no bill
+    if not matched_bill or matched_bill['id'] is None: # no bill
         return
     
-    if bill.status != 'IN_PROGRESS':
+    # if bill.status != 'IN_PROGRESS':
+    #     return
+    if bill.status == 'MERGED':
         return
     
     def print_update(bill: Bill):

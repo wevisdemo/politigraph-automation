@@ -56,6 +56,21 @@ def get_classification(full_text: str, classification_type: str) -> str:
         classification_num = 2
         return f"{classification_type}_{classification_num}"
     
+    # MP_AMEND
+    mp_amend = re.search(r"วุฒิสภาแก้ไขเพิ่มเติม", full_text)
+    if mp_amend:
+        return "MP_AMEND"
+    
+    # JOINT_COMMITEE_MP/SENATE
+    joint_comm_mp = re.search(r"ซึ่ง(\s|\n)?คณะกรรมาธิการ(\s|\n)?ร่วมกัน(\s|\n)?พิจารณา(\s|\n)?เสร็จแล้ว", full_text)
+    if joint_comm_mp:
+        return f"JOINT_COMMITEE_{classification_type}"
+    
+    # MP_OVERRIDE
+    mp_override = re.search(r"ขอให้ยกร่าง(.|\n)+ซึ่งถูกยับยั้งไว้", full_text)
+    if mp_override:
+        return "MP_OVERRIDE"
+    
     return classification_type
 
 def get_vote_date(full_text: str) -> str|None:
