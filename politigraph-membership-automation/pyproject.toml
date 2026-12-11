@@ -3,6 +3,7 @@ name = "membership_automation"
 version = "0.1.0"
 dependencies = [
     "huggingface-hub>=2.5.0", 
+    "pyclipper>=1.4.0",
     "pymupdf","onnxruntime>=1.32.0"
 ]
 
