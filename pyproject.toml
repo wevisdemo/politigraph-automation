@@ -38,6 +38,10 @@ bills_scraper = [
     "lis-bills-scraper",
     "merge-bill-updater",
 ]
+membership_auto = [
+    "requests>=2.34.2",
+    "membership-automation",
+]
 
 [tool.uv]
 package = false
@@ -51,3 +55,4 @@ vote-doc-reader = { path = "vote-doc-reader", editable = true }
 vote-log-manager = { path = "politigraph-votes-log-manager", editable = true }
 lis-bills-scraper = { path = "lis-bills-scraper", editable = true }
 vote-doc-vision = { path = "vote-doc-vision", editable = true }
+membership-automation = { path = "politigraph-membership-automation", editable = true }

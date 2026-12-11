@@ -1,0 +1,75 @@
+name: Check Membership Updates
+
+on:
+  schedule:
+    # Runs every day at 09:00 UTC+7 (02:00 UTC)
+    - cron: '0 20 * * SUN,TUE'
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: "Start date (YYYY-MM-DD), leave empty for today (BKK)"
+        required: false
+        type: string
+      stop_date:
+        description: "Stop date (YYYY-MM-DD), leave empty to use last successful run date"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  scrape-and-create-issues:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine stop_date
+        id: get_stop_date
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "${{ inputs.stop_date }}" ]; then
+            STOP_DATE="${{ inputs.stop_date }}"
+          else
+            # Fetch the start timestamp of the most recent successful run of this workflow
+            LAST_RUN=$(gh api "repos/${{ github.repository }}/actions/workflows/membership_update.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // empty')
+
+            if [ -n "$LAST_RUN" ]; then
+              # Convert UTC timestamp to Thailand date (UTC+7)
+              STOP_DATE=$(TZ="Asia/Bangkok" date -d "$LAST_RUN" +"%Y-%m-%d")
+            else
+              # Fallback if there has never been a successful run yet
+              STOP_DATE=$(TZ="Asia/Bangkok" date -d "7 days ago" +"%Y-%m-%d")
+            fi
+          fi
+
+          echo "stop_date=$STOP_DATE" >> "$GITHUB_OUTPUT"
+          echo "Using stop_date: $STOP_DATE"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies
+        run: uv sync --group membership_auto
+
+      - name: Run script and create issues
+        env:
+          TARGET_REPO_TOKEN: ${{ secrets.TARGET_REPO_TOKEN }}
+          TARGET_REPO: "wevisdemo/politigraph"
+        run: |
+          ARGS="--stop_date ${{ steps.get_stop_date.outputs.stop_date }}"
+          if [ -n "${{ inputs.start_date }}" ]; then
+            ARGS="$ARGS --start_date ${{ inputs.start_date }}"
+          fi
+          python main.py $ARGS
