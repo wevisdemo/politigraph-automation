@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 import requests
+from dotenv import load_dotenv
 from membership_automation import get_membership_update
 from poliquery import get_apollo_client, get_persons
 
@@ -30,7 +31,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
     parser.add_argument("--start_date", default=None, help="Start date (YYYY-MM-DD), defaults to today")
     parser.add_argument("--stop_date", default=default_stop, help="Date to stop scraping documents (YYYY-MM-DD)")
-    # parser.add_argument("--target_repo", default=os.getenv("TARGET_REPO"), help="Target repo in format owner/repo")
+    parser.add_argument("--target_repo", default=os.getenv("TARGET_REPO"), help="Target repo in format owner/repo")
     return parser.parse_args(argv)
 
 def get_person_admin_url(name: str) -> str:
@@ -76,6 +77,9 @@ def create_github_issue(repo: str, headers: dict[str, str], item: dict) -> None:
 
 
 def main(argv: Sequence[str] | None = None):
+    
+    load_dotenv()
+    
     args = parse_args(argv)
     bkk_tz = ZoneInfo("Asia/Bangkok")
     start_date = args.start_date or datetime.now(bkk_tz).strftime("%Y-%m-%d")
