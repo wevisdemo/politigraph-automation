@@ -16,6 +16,7 @@ class VoteLog:
         classification_type: Literal['MP', 'SENATE']='MP',
         classification: Literal[
             'MP_1', 'MP_2', 'MP_3', 'SENATE_1', 'SENATE_2','SENATE_3',
+            'MP_AMEND', 'JOINT_COMMITEE_MP', 'JOINT_COMMITEE_SENATE', 'MP_OVERRIDE',
             'PM_VOTE'
         ]|None=None,
     ):
