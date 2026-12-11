@@ -1,5 +1,5 @@
 import re
-from typing import Any
+from typing import Any, Literal
 
 from bs4 import Tag
 
@@ -470,6 +470,224 @@ def scrape_merge_event(section_element: Tag) -> dict[str, Any]:
     # print("".join(['=' for _ in range(42 + len(_title_txt))]))
     return result_event_data
 
+def scrape_joint_mp_vote_event(
+    section_element: Tag, 
+    classification: Literal['MP_AMEND', 'JOINT_COMMITEE_MP']='MP_AMEND'
+) -> dict[str, Any]:
+    
+    # Get info table
+    info_table = section_element.find('tbody')
+    if not isinstance(info_table, Tag):
+        return {
+            "event_type": "VOTE_EVENT",
+        }
+    
+    ### Construct info text data ###
+    info_text = ""
+    for row in info_table.find_all('tr', recursive=False):
+        row_text = row.get_text(separator="|", strip=True)
+        info_text += row_text + "|"
+    
+    # Clean info text to get only vote date
+    info_text = re.sub(r"(^.+?\|)?(.?ที่ประชุมพิจารณา(.|\n)*$)", r"\g<2>", info_text)
+    
+    ### Construct info data ###
+    event_info = construct_info_data(info_text)
+    
+    # Get vote result
+    vote_result = event_info.get("มติ", "")
+        
+    # Get msbis info
+    term = event_info.get("ชุดที่", None)
+    issue_year = event_info.get("ปีที่", None)
+    session = event_info.get("สมัย", None)
+    
+    issue_number = event_info.get("ครั้งที่", None)
+    
+    # Get msbis id
+    msbis_id = get_msbis_id(
+        term=term,
+        issue_year=issue_year,
+        session=session,
+        issue_number=issue_number,
+    )
+        
+    # Get & Convert vote date
+    raw_vote_date = event_info.get("วันที่", "")
+    vote_date = convert_thai_date_to_universal(raw_vote_date)
+    
+    event_data = {
+        "event_type": "VOTE_EVENT",
+        "classification": classification,
+        "msbis_id": msbis_id,
+        "start_date": vote_date,
+        "end_date": vote_date,
+        "result": vote_result,
+        "session_year": issue_year,
+        "session_number": issue_number,
+        "session_type": session,
+    }
+    
+    report_links = info_table.find_all('a')
+    links_data = []
+    for link in report_links:
+        links_data.append({
+            'note': link.get_text(strip=True),
+            'url': link['href'] # type: ignore
+        })
+        
+    event_data['links'] = links_data
+    
+    return event_data
+
+def scrape_joint_senate(section_element: Tag) -> dict[str, Any]:
+    
+    # Get info table
+    info_table = section_element.find('tbody')
+    if not isinstance(info_table, Tag):
+        return {
+            "event_type": "VOTE_EVENT",
+        }
+        
+    ### Construct info text data ###
+    info_text = ""
+    for row in info_table.find_all('tr', recursive=False):
+        row_text = row.get_text(separator="|", strip=True)
+        info_text += row_text + "|"
+    
+    # Clean info text to get only vote date
+    info_text = re.sub(r"(^.+?\|)?(.?ที่ประชุมพิจารณา(.|\n)*$)", r"\g<2>", info_text)
+    
+    ### Construct info data ###
+    event_info = construct_info_data(info_text)
+    
+    # Clean vote text before parse to extract with function
+    vote_count_data = {}
+    vote_text = event_info.get("คะแนนเสียง", None)
+    if vote_text:
+        # Clean text
+        vote_text = clean_vote_text(vote_text)
+        
+        # Extract vote count data
+        vote_count_data = extract_vote_count_data(
+            vote_text=vote_text,
+        )
+    
+    # Get vote result
+    result_titles = [
+        'มติ', 'การพิจารณาของวุฒิสภา'
+    ]
+    vote_result = None
+    for _title in result_titles:
+        vote_result = event_info.get(_title, "")
+        if vote_result:
+            break
+        
+    # Get session identifier
+    session = event_info.get("สมัย", None)
+    
+    issue_number = event_info.get("ครั้งที่", None)
+    
+    # Get & Convert vote date
+    raw_vote_date = event_info.get("วันที่", None)
+    vote_date = None
+    if raw_vote_date:
+        vote_date = convert_thai_date_to_universal(raw_vote_date)
+    
+    result_event_data = {
+        "event_type": "VOTE_EVENT",
+        "classification": "JOINT_COMMITEE_SENATE",
+        "start_date": vote_date,
+        "end_date": vote_date,
+        "result": vote_result,
+        "vote_count": vote_count_data,
+        # Senate do not have session year data due to different length in term
+        "session_number": issue_number,
+        "session_type": session,
+    }
+    
+    # Flatten vote count data for compare when checking for update
+    for vote_type, count in vote_count_data.items():
+        result_event_data[vote_type] = count
+    
+    report_links = info_table.find_all('a')
+    links_data = []
+    for link in report_links:
+        links_data.append({
+            'note': link.get_text(strip=True),
+            'url': link['href'] # type: ignore
+        })
+        
+    result_event_data['links'] = links_data
+    
+    return result_event_data
+
+def scrape_mp_override(section_element: Tag) -> dict[str, Any]:
+    # Get info table
+    info_table = section_element.find('tbody')
+    if not isinstance(info_table, Tag):
+        return {
+            "event_type": "VOTE_EVENT",
+        }
+    
+    ### Construct info text data ###
+    info_text = ""
+    for row in info_table.find_all('tr', recursive=False):
+        row_text = row.get_text(separator="|", strip=True)
+        info_text += row_text + "|"
+    
+    # Clean info text to get only vote date
+    info_text = re.sub(r"(^.+?\|)?(.?ที่ประชุมพิจารณา(.|\n)*$)", r"\g<2>", info_text)
+    
+    ### Construct info data ###
+    event_info = construct_info_data(info_text)
+    
+    # Get vote result
+    vote_result = event_info.get("มติ", "")
+        
+    # Get msbis info
+    term = event_info.get("ชุดที่", None)
+    issue_year = event_info.get("ปีที่", None)
+    session = event_info.get("สมัย", None)
+    
+    issue_number = event_info.get("ครั้งที่", None)
+    
+    # Get msbis id
+    msbis_id = get_msbis_id(
+        term=term,
+        issue_year=issue_year,
+        session=session,
+        issue_number=issue_number,
+    )
+        
+    # Get & Convert vote date
+    raw_vote_date = event_info.get("วันที่", "")
+    vote_date = convert_thai_date_to_universal(raw_vote_date)
+    
+    event_data = {
+        "event_type": "VOTE_EVENT",
+        "classification": "MP_OVERRIDE",
+        "msbis_id": msbis_id,
+        "start_date": vote_date,
+        "end_date": vote_date,
+        "result": vote_result,
+        "session_year": issue_year,
+        "session_number": issue_number,
+        "session_type": session,
+    }
+    
+    report_links = info_table.find_all('a')
+    links_data = []
+    for link in report_links:
+        links_data.append({
+            'note': link.get_text(strip=True),
+            'url': link['href'] # type: ignore
+        })
+        
+    event_data['links'] = links_data
+    
+    return event_data
+
 event_scraper_dispatcher = {
     # General bill's info
     'ข้อมูลกลุ่มงานบริหารทั่วไปและสารบรรณ สำนักบริหารงานกลาง (สผ.)': scrape_bill_info,
@@ -528,4 +746,15 @@ event_scraper_dispatcher = {
     
     # Merge
     'ข้อมูลการพิจารณาร่างพระราชบัญญัติ เป็นร่างหลัก': scrape_merge_event,
-}
+    
+    # MP Amend
+    'ข้อมูลวุฒิสภาแก้ไขเพิ่มเติมร่างพระราชบัญญัติ': 
+        lambda section_element: scrape_joint_mp_vote_event(section_element, "MP_AMEND"),
+    # JOINT_COMMITEE_MP
+    'ข้อมูลมติของสภาผู้แทนราษฎร': 
+        lambda section_element: scrape_joint_mp_vote_event(section_element, "JOINT_COMMITEE_MP"),
+    # JOINT_COMMITEE_SENATE
+    'ข้อมูลมติของวุฒิสภา': scrape_joint_senate,
+    # MP_OVERRIDE
+    'ข้อมูลสภาใดสภาหนึ่งไม่เห็นชอบ': scrape_mp_override,
+} 
