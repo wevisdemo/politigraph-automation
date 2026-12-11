@@ -72,4 +72,4 @@ jobs:
           if [ -n "${{ inputs.start_date }}" ]; then
             ARGS="$ARGS --start_date ${{ inputs.start_date }}"
           fi
-          python main.py $ARGS
+          uv run scripts check_membership_doc.py $ARGS
