@@ -93,10 +93,10 @@ def main(argv: Sequence[str] | None = None):
     if not membership_update_data:
         return
 
-    token = os.getenv("GITHUB_TOKEN")
+    token = os.getenv("TARGET_REPO_TOKEN")
     target_repo = os.getenv("TARGET_REPO")
     if not token or not target_repo:
-        raise ValueError("GITHUB_TOKEN and TARGET_REPO are required.")
+        raise ValueError("TARGET_REPO_TOKEN and TARGET_REPO are required.")
 
     headers = {
         "Authorization": f"Bearer {token}",
