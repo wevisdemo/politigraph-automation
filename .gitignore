@@ -208,3 +208,7 @@ pdf
 # Data files
 *.csv
 *.json
+ratchakitcha_data
+
+# Model files
+OpenThai2.2-OCR-Text
