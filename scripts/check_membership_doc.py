@@ -11,7 +11,7 @@ from dotenv import load_dotenv
 from membership_automation import get_membership_update
 from poliquery import get_apollo_client, get_persons
 
-ISSUE_TEMPLATE = """### TEST: ข้อมูลการเลื่อนลำดับบัญชีรายชื่อ (สส.)
+ISSUE_TEMPLATE = """### ข้อมูลการเลื่อนลำดับบัญชีรายชื่อ (สส.)
 
 - **พรรคการเมือง:** {party}
 - **ลำดับที่:** {list_number}
@@ -60,7 +60,7 @@ def get_person_admin_url(name: str) -> str:
     return "https://politigraph.wevis.info/admin/people"
 
 def create_github_issue(repo: str, headers: dict[str, str], item: dict) -> None:
-    title = f"[อัปเดต สส.] {item['party']}: {item['name_join']} แทน {item['name_leave']} ({item['publish_date']})"
+    title = f"[TEST] {item['party']}: {item['name_join']} แทน {item['name_leave']} ({item['publish_date']})"
     body = ISSUE_TEMPLATE.format(**item)
 
     payload = {
