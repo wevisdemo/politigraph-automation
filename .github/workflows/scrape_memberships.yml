@@ -67,6 +67,8 @@ jobs:
         env:
           TARGET_REPO_TOKEN: ${{ secrets.TARGET_REPO_TOKEN }}
           TARGET_REPO: "wevisdemo/politigraph"
+          POLITIGRAPH_SUBSCRIBTION_ENDPOINT: "${{ secrets.POLITIGRAPH_SUBSCRIBTION_ENDPOINT }}"
+          POLITIGRAPH_TOKEN: "${{ secrets.POLITIGRAPH_TOKEN }}"
         run: |
           ARGS="--stop_date ${{ steps.get_stop_date.outputs.stop_date }}"
           if [ -n "${{ inputs.start_date }}" ]; then
