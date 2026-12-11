@@ -31,7 +31,6 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 
     parser.add_argument("--start_date", default=None, help="Start date (YYYY-MM-DD), defaults to today")
     parser.add_argument("--stop_date", default=default_stop, help="Date to stop scraping documents (YYYY-MM-DD)")
-    parser.add_argument("--target_repo", default=os.getenv("TARGET_REPO"), help="Target repo in format owner/repo")
     return parser.parse_args(argv)
 
 def get_person_admin_url(name: str) -> str:
@@ -95,8 +94,9 @@ def main(argv: Sequence[str] | None = None):
         return
 
     token = os.getenv("GITHUB_TOKEN")
-    if not token or not args.target_repo:
-        raise ValueError("GITHUB_TOKEN and --target_repo (or TARGET_REPO env) are required.")
+    target_repo = os.getenv("TARGET_REPO")
+    if not token or not target_repo:
+        raise ValueError("GITHUB_TOKEN and TARGET_REPO are required.")
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -107,7 +107,7 @@ def main(argv: Sequence[str] | None = None):
     for item in membership_update_data:
         item['name_leave_url'] = get_person_admin_url(item['name_leave'])
         item['name_join_url'] = get_person_admin_url(item['name_join'])
-        create_github_issue(args.target_repo, headers, item)
+        create_github_issue(target_repo, headers, item)
 
 if __name__ == "__main__":
     main()
