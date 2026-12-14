@@ -96,7 +96,8 @@ def create_github_issue(repo: str, headers: dict[str, str], item: dict) -> None:
         # "labels": ["membership-update", item["type"]],
         "assignees": [
             "AlaweeWme"
-        ]
+        ],
+        "type": "Task",
     }
 
     url = f"https://api.github.com/repos/{repo}/issues"
