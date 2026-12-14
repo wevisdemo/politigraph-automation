@@ -1,9 +1,9 @@
 name: Check Membership Updates
 
 on:
-  schedule:
-    # Runs every day at 09:00 UTC+7 (02:00 UTC)
-    - cron: '0 20 * * SUN,TUE'
+  # schedule:
+  #   # Runs every day at 09:00 UTC+7 (02:00 UTC)
+  #   - cron: '0 20 * * SUN,TUE'
   workflow_dispatch:
     inputs:
       start_date:

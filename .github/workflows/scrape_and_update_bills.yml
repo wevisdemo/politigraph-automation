@@ -23,8 +23,8 @@ on:
         type: boolean
         default: false
 
-  schedule:
-    - cron: '0 20 * * SUN,TUE'
+  # schedule:
+  #   - cron: '0 20 * * SUN,TUE'
 
 permissions:
   contents: 'read'
