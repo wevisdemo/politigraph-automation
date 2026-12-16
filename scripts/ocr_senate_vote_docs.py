@@ -85,9 +85,24 @@ def main() -> None:
                             {
                                 "where": {
                                     "node": {
-                                        "id": {
-                                            "eq": "วุฒิสภา-13" # TODO: update method to connect this
+                                        "classification": {
+                                            "eq": "HOUSE_OF_SENATE"
+                                        },
+                                        "founding_date": {
+                                            "gte": vote_log.get_start_date()
+                                        },
+                                        "OR": [
+                                        {
+                                            "dissolution_date": {
+                                                "lt": vote_log.get_start_date()
+                                            }
+                                        },
+                                        {
+                                            "dissolution_date": {
+                                                "eq": None
+                                            }
                                         }
+                                        ]
                                     }
                                 }
                             }
