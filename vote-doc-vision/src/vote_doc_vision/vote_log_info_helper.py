@@ -178,7 +178,7 @@ def extract_vote_log_info(
 
     # Extract votes
     votes_bboxes = [
-        tt for tt in text_bboxes if tt.get('bbox',[])[1] > table_start_bbox.get('bbox', [])[3] - 5
+        tt for tt in text_bboxes if tt.get('bbox',[])[1] > table_start_bbox.get('bbox', [])[3] - 5 # type: ignore
     ]
 
     votes_data = extract_votes_data(votes_bboxes)
