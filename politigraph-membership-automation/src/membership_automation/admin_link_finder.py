@@ -93,4 +93,5 @@ PATTERN_DISPATCHER = {
     "party_list_replacement": find_party_list_url,
     "appoint_opposition_leader": find_party_list_url,
     "anounce_election_date": find_district_person_url,
+    "anounce_election_result": find_party_list_url,
 }

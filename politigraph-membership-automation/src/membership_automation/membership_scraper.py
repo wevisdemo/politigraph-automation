@@ -46,6 +46,9 @@ def thai_date_to_iso(date_str: str) -> str:
 
     return date(year, month, int(day_str)).strftime("%Y-%m-%d")
 
+def clean_special_characters(text: str) -> str:
+    return re.sub(r"[^\u0E00-\u0E7F0-9\s]", "", text)
+
 def _base_record(doc: dict, update_type: str) -> dict:
     return {
         "type": update_type,
@@ -133,6 +136,30 @@ def parse_election_date_announcement(full_text: str, doc: dict, update_type: str
         
     return data
 
+def parse_election_result_announcement(full_text: str, doc: dict, update_type: str) -> dict:
+    """Example stub for another title type (customize regexes as needed)."""
+    data = _base_record(doc, update_type)
+    
+    # Get province & district number
+    prov_dist = re.search(
+        r"สมาชิกสภาผู้แทนราษฎรแบบแบ่งเขตเลือกตั้ง.{,3}(จังหวัด.+?)เขต.+?(\d+)\s?(.+?)พรรค(.+)",
+        doc["doctitle"]
+    )
+    if prov_dist:
+        data["province"] = prov_dist.group(1).strip()
+        data["district_number"] = int(prov_dist.group(2))
+        data["name_join"] = remove_name_prefix(clean_special_characters(prov_dist.group(3).strip()))
+        data["party"] = clean_special_characters(prov_dist.group(4).strip())
+    
+    # Extract date
+    publish_date = re.search(
+        r"ประกาศ\s?ณ\s?วันที่\s?(\d+\s?.+?25\d{2})", full_text
+    )
+    if publish_date:
+        data['publish_date'] = thai_date_to_iso(publish_date.group(1))
+        
+    return data
+
 
 # ---------------------------------------------------------------------------
 # Dispatcher configuration: (compiled_title_regex, update_type, callback)
@@ -156,6 +183,11 @@ TITLE_DISPATCHER: list[tuple[re.Pattern, str, ParserCallback]] = [
         re.compile(r"กำหนดวันเลือกตั้ง.+เขตเลือกตั้ง"),
         "anounce_election_date",
         parse_election_date_announcement,
+    ),
+    (
+        re.compile(r"ผลการเลือกตั้ง.+แบ่งเขต"),
+        "anounce_election_result",
+        parse_election_result_announcement,
     ),
 ]
 

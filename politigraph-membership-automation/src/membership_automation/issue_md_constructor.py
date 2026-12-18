@@ -41,6 +41,20 @@ ISSUE_TEMPLATES: dict[str, dict[str, str]] = {
 *สร้างอัตโนมัติโดย GitHub Actions*
 """,
     },
+    "anounce_election_result": {
+        "title": "[Membership] ประกาศผลการเลือกตั้ง {name_join} สส. {province} เขต {district_number} ({publish_date})",
+        "body": """### ข้อมูลการประกาศกำหนดวันเลือกตั้ง
+
+- **พรรคการเมือง:** {party}
+- **ผู้ได้รับเลื่อนขึ้นมาแทน:** [{name_join}]({name_join_url})
+- **สส. จาก:** {province} เขต {district_number}
+- **วันที่ประกาศ:** {publish_date}
+- **เอกสารราชกิจจานุเบกษา:** {doc_url}
+
+---
+*สร้างอัตโนมัติโดย GitHub Actions*
+""",
+    },
 }
 
 def render_issue(item: dict) -> tuple[str, str]:
