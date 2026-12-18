@@ -118,11 +118,11 @@ def parse_election_date_announcement(full_text: str, doc: dict, update_type: str
     # Get province & district number
     prov_dist = re.search(
         r"สมาชิกสภาผู้แทนราษฎร(จังหวัด.+?)เขต.+?(\d+)",
-        full_text
+        doc["doctitle"]
     )
     if prov_dist:
         data["province"] = prov_dist.group(1)
-        data["district_number"] = prov_dist.group(2)
+        data["district_number"] = int(prov_dist.group(2))
     
     # Extract date
     publish_date = re.search(
