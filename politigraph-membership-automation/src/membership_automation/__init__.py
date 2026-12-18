@@ -1,1 +1,2 @@
 from .membership_scraper import get_membership_update
+from .issue_md_constructor import render_issue
