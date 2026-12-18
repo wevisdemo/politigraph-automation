@@ -39,6 +39,18 @@ ISSUE_TEMPLATES: dict[str, dict[str, str]] = {
 *สร้างอัตโนมัติโดย GitHub Actions*
 """,
     },
+    "anounce_election_date": {
+        "title": "[Membership] ประกาศวันเลือกตั้ง สส. {province} เขต {district_number} ({publish_date})",
+        "body": """### ข้อมูลการประกาศกำหนดวันเลือกตั้ง
+
+- **สส. จาก {province} เขต {district_number}
+- **วันที่ประกาศ:** {publish_date}
+- **เอกสารราชกิจจานุเบกษา:** {doc_url}
+
+---
+*สร้างอัตโนมัติโดย GitHub Actions*
+""",
+    },
 }
 
 

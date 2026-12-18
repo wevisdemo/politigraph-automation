@@ -111,6 +111,28 @@ def parse_new_opposition_leader(full_text: str, doc: dict, update_type: str) -> 
         
     return data
 
+def parse_election_date_announcement(full_text: str, doc: dict, update_type: str) -> dict:
+    """Example stub for another title type (customize regexes as needed)."""
+    data = _base_record(doc, update_type)
+    
+    # Get province & district number
+    prov_dist = re.search(
+        r"สมาชิกสภาผู้แทนราษฎร(จังหวัด.+?)เขต.+?(\d+)",
+        full_text
+    )
+    if prov_dist:
+        data["province"] = prov_dist.group(1)
+        data["district_number"] = prov_dist.group(2)
+    
+    # Extract date
+    publish_date = re.search(
+        r"ประกาศ\s?ณ\s?วันที่\s?(\d+\s?.+?25\d{2})", full_text
+    )
+    if publish_date:
+        data['publish_date'] = thai_date_to_iso(publish_date.group(1))
+        
+    return data
+
 
 # ---------------------------------------------------------------------------
 # Dispatcher configuration: (compiled_title_regex, update_type, callback)
@@ -129,6 +151,11 @@ TITLE_DISPATCHER: list[tuple[re.Pattern, str, ParserCallback]] = [
         re.compile(r"แต่งตั้งผู้นำฝ่ายค้าน"),
         "appoint_opposition_leader",
         parse_new_opposition_leader,
+    ),
+    (
+        re.compile(r"กำหนดวันเลือกตั้ง"),
+        "anounce_election_date",
+        parse_election_date_announcement,
     ),
 ]
 
