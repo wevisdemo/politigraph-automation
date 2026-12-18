@@ -143,7 +143,7 @@ ParserCallback = Callable[[str, dict, str], dict]
 
 TITLE_DISPATCHER: list[tuple[re.Pattern, str, ParserCallback]] = [
     (
-        re.compile(r"บัญชีรายชื่อ"),
+        re.compile(r"ลำดับถัดไปในบัญชีรายชื่อ.+สมาชิกสภาผู้แทนราษฎร"),
         "party_list_replacement",
         parse_replacement,
     ),
@@ -153,7 +153,7 @@ TITLE_DISPATCHER: list[tuple[re.Pattern, str, ParserCallback]] = [
         parse_new_opposition_leader,
     ),
     (
-        re.compile(r"กำหนดวันเลือกตั้ง"),
+        re.compile(r"กำหนดวันเลือกตั้ง.+เขตเลือกตั้ง"),
         "anounce_election_date",
         parse_election_date_announcement,
     ),
