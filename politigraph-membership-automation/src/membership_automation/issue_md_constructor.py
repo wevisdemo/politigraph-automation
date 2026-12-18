@@ -33,7 +33,7 @@ ISSUE_TEMPLATES: dict[str, dict[str, str]] = {
         "body": """### ข้อมูลการประกาศกำหนดวันเลือกตั้ง
 
 - **ผู้พ้นจากตำแหน่ง:** [{name_leave}]({name_leave_url})
-- **สส. จาก {province} เขต {district_number}
+- **สส. จาก:** {province} เขต {district_number}
 - **วันที่ประกาศ:** {publish_date}
 - **เอกสารราชกิจจานุเบกษา:** {doc_url}
 
