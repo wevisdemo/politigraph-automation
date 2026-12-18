@@ -29,6 +29,10 @@ def get_classification(full_text: str, classification_type: str) -> str:
 
     if re.search(r"^ขอให้วุฒิสภาพิจารณา", full_text):
         return classification_type
+    
+    # Normalize \n
+    full_text = re.sub(r"\n", " ", full_text)
+    full_text = re.sub(r"\s+", " ", full_text)
 
     # Check วาระ
     # Get classification number
