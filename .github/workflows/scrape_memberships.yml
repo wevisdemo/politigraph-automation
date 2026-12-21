@@ -36,7 +36,7 @@ jobs:
             STOP_DATE="${{ inputs.stop_date }}"
           else
             # Fetch the start timestamp of the most recent successful run of this workflow
-            LAST_RUN=$(gh api "repos/${{ github.repository }}/actions/workflows/membership_update.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // empty')
+            LAST_RUN=$(gh api "repos/${{ github.repository }}/actions/workflows/scrape_memberships.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].run_started_at // empty')
 
             if [ -n "$LAST_RUN" ]; then
               # Convert UTC timestamp to Thailand date (UTC+7)
